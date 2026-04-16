@@ -44,6 +44,71 @@ public class SalamanderSearch {
      * @throws IllegalArgumentException if the enclosure does not contain a salamander
      */
     public static boolean canReach(char[][] enclosure) {
+        int[] startLocation = salamanderLocation(enclosure);
+        boolean[][] visited = new boolean[enclosure.length][enclosure[0].length];
+        canReach(startLocation, enclosure, visited);
+
         return false;
+    }
+
+    private static boolean canReach(int[] currentLoc, char[][] enclosure, boolean[][] visited) {
+        int curR = currentLoc[0];
+        int curC = currentLoc[1];
+
+        if(enclosure[curR][curC] == 'f') return true;
+        if (visited[curR][curC]) return false;
+
+        visited[curR][curC] = true;
+
+        for (int[] move : possibleMoves(enclosure, currentLoc)) {
+            if (canReach(move, enclosure, visited)) return true;
+        }
+
+        return false;
+    }
+
+    public static int[] salamanderLocation(char[][] enclosure) {
+        for (int r = 0; r < enclosure.length; r++) {
+            for (int c = 0; c < enclosure[r].length; c++) {
+                if (enclosure[r][c] == 's') return new int[]{r, c};
+            }
+        }
+        throw new IllegalArgumentException("No salamander present");
+    }
+
+    public static List<int[]> possibleMoves(char[][] enclosure, int[] location) {
+        int curR = location[0];
+        int curC = location[1];
+
+        List<int[]> validLocs = new ArrayList<>();
+
+        // UP
+        int newR = curR - 1;
+        int newC = curC;
+        if(newR >= 0 && enclosure[newR][newC] != 'W') {
+            validLocs.add(new int[]{newR, newC});
+        }
+
+        // DOWN
+        newR = curR + 1;
+        newC = curC;
+        if(newR < enclosure.length && enclosure[newR][newC] != 'W') {
+            validLocs.add(new int[]{newR, newC});
+        }
+
+        // LEFT
+        newR = curR;
+        newC = curC - 1;
+        if (newC >= 0 && enclosure[newR][newC] != 'W') {
+            validLocs.add(new int[]{newR, newC});
+        }
+        // RIGHT
+        newR = curR;
+        newC = curC + 1;
+        if (newC < enclosure.length && enclosure[newR][newC] != 'W') {
+            validLocs.add(new int[]{newR, newC});
+        }
+
+        return validLocs;
     }
 }
